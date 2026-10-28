@@ -13,7 +13,17 @@ const $=id=>document.getElementById(id),byId=id=>SONGS.find(s=>s.id===id),cur=()
 function esc(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]))}
 function coverData(label,lang){const p={Telugu:["#f59e0b","#7c2d12"],Tamil:["#ec4899","#581c87"],Hindi:["#a855f7","#312e81"],English:["#0ea5e9","#172554"],Malayalam:["#10b981","#064e3b"],Kannada:["#f97316","#7c2d12"]}[lang]||["#8b5cf6","#18181b"];const initials=label.split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${p[0]}"/><stop offset="1" stop-color="${p[1]}"/></linearGradient></defs><rect width="600" height="600" fill="url(#g)"/><circle cx="480" cy="100" r="180" fill="white" opacity=".1"/><path d="M-50 470 Q160 280 350 430 T680 280" fill="none" stroke="white" stroke-opacity=".12" stroke-width="60"/><text x="48" y="475" fill="white" font-family="Arial" font-size="145" font-weight="800">${initials}</text><text x="52" y="535" fill="white" opacity=".7" font-family="Arial" font-size="22" font-weight="700" letter-spacing="5">${lang.toUpperCase()}</text><circle cx="500" cy="500" r="45" fill="black" opacity=".25"/><path d="M489 472v48c-8-5-21-2-27 7-7 10 0 22 12 22 13 0 23-9 23-21v-34l27-7v29c-8-5-21-2-27 7-7 10 0 22 12 22 13 0 23-9 23-21v-47z" fill="white" opacity=".86"/></svg>`;return"data:image/svg+xml;charset=UTF-8,"+encodeURIComponent(svg)}
 const img=(seed)=>{const s=SONGS.find(x=>x.seed===seed)||SONGS[0];return coverData(s.album,s.lang)};const albumImg=a=>coverData(a.name,a.lang);
-function save(){localStorage.setItem(STORAGE.favs,JSON.stringify([...favs]));localStorage.setItem(STORAGE.playlist,JSON.stringify(myPlaylist.map(s=>s.id)));localStorage.setItem(STORAGE.recent,JSON.stringify(recent));localStorage.setItem(STORAGE.stats,JSON.stringify(stats));localStorage.setItem(STORAGE.volume,String(volume))}
+function save() {
+  try {
+    localStorage.setItem(STORAGE.favs, JSON.stringify([...favs]));
+    localStorage.setItem(STORAGE.playlist, JSON.stringify(myPlaylist.map(song => song.id)));
+    localStorage.setItem(STORAGE.recent, JSON.stringify(recent));
+    localStorage.setItem(STORAGE.stats, JSON.stringify(stats));
+    localStorage.setItem(STORAGE.volume, String(volume));
+  } catch {
+    // Keep the current session usable when storage is denied or full.
+  }
+}
 function readSaved(key, fallback) {
   try {
     const value = localStorage.getItem(key);
