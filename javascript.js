@@ -6,6 +6,20 @@ const SONGS=[
 {id:25,title:"Jimikki Kammal",artist:"Vineeth Sreenivasan",album:"Velipadinte Pusthakam",lang:"Malayalam",dur:"3:45",seed:"ml1"},{id:26,title:"Malare",artist:"Vijay Yesudas",album:"Premam",lang:"Malayalam",dur:"4:30",seed:"ml2"},{id:27,title:"Poomaram",artist:"Kalidas Jayaram",album:"Poomaram",lang:"Malayalam",dur:"4:05",seed:"ml3"},{id:28,title:"Kidu Padam",artist:"Shaan Rahman",album:"Single",lang:"Malayalam",dur:"3:10",seed:"ml4"},
 {id:29,title:"Yoyo",artist:"Vijay Prakash",album:"KGF Chapter 1",lang:"Kannada",dur:"3:22",seed:"kn1"},{id:30,title:"Salaga Salaga",artist:"Ravi Basrur",album:"KGF Chapter 2",lang:"Kannada",dur:"4:00",seed:"kn2"},{id:31,title:"Toofan",artist:"Ravi Basrur",album:"KGF Chapter 2",lang:"Kannada",dur:"3:48",seed:"kn3"},{id:32,title:"Huttidare Kannada Nadu",artist:"Rajkumar",album:"Classic Hits",lang:"Kannada",dur:"5:15",seed:"kn4"}];
 const ALBUMS=[{id:"a1",name:"RRR",artist:"M.M. Keeravani",lang:"Telugu",seed:"t1",sids:[1]},{id:"a2",name:"Pushpa",artist:"Devi Sri Prasad",lang:"Telugu",seed:"t2",sids:[2,3,6]},{id:"a3",name:"Ala Vaikunthapurramuloo",artist:"Thaman S",lang:"Telugu",seed:"t4",sids:[4,5]},{id:"a4",name:"Beast",artist:"Anirudh Ravichander",lang:"Tamil",seed:"tm2",sids:[8]},{id:"a5",name:"Master",artist:"Anirudh Ravichander",lang:"Tamil",seed:"tm5",sids:[11]},{id:"a6",name:"Jailer",artist:"Anirudh Ravichander",lang:"Tamil",seed:"tm6",sids:[12]},{id:"a7",name:"Maari 2",artist:"Yuvan Shankar Raja",lang:"Tamil",seed:"tm4",sids:[10]},{id:"a8",name:"Brahmastra",artist:"Pritam",lang:"Hindi",seed:"h1",sids:[13]},{id:"a9",name:"Shershaah",artist:"Various Artists",lang:"Hindi",seed:"h3",sids:[15]},{id:"a10",name:"Aashiqui 2",artist:"Mithoon",lang:"Hindi",seed:"h2",sids:[14]},{id:"a11",name:"After Hours",artist:"The Weeknd",lang:"English",seed:"e1",sids:[19]},{id:"a12",name:"Midnights",artist:"Taylor Swift",lang:"English",seed:"e5",sids:[23]},{id:"a13",name:"Premam",artist:"Rajesh Murugesan",lang:"Malayalam",seed:"ml2",sids:[26]},{id:"a14",name:"Velipadinte Pusthakam",artist:"Shaan Rahman",lang:"Malayalam",seed:"ml1",sids:[25]},{id:"a15",name:"KGF Chapter 2",artist:"Ravi Basrur",lang:"Kannada",seed:"kn2",sids:[30,31]},{id:"a16",name:"Classic Hits",artist:"Rajkumar",lang:"Kannada",seed:"kn4",sids:[32]}];
+const representedTracks = new Set(ALBUMS.flatMap(album => album.sids));
+const albumsByTitle = new Map(ALBUMS.map(album => [album.lang + ":" + album.name, album]));
+for (const song of SONGS) {
+  if (representedTracks.has(song.id)) continue;
+  const key = song.lang + ":" + song.album;
+  let album = albumsByTitle.get(key);
+  if (!album) {
+    album = { id: "catalog-" + song.id, name: song.album, artist: song.artist,
+      lang: song.lang, seed: song.seed, sids: [] };
+    albumsByTitle.set(key, album);
+    ALBUMS.push(album);
+  }
+  album.sids.push(song.id);
+}
 const GENRES=[{name:"Telugu",color:"linear-gradient(135deg,#d97706,#ef4444)",icon:"fa-music"},{name:"Tamil",color:"linear-gradient(135deg,#db2777,#7c3aed)",icon:"fa-drum"},{name:"Hindi",color:"linear-gradient(135deg,#6d28d9,#a855f7)",icon:"fa-microphone"},{name:"English",color:"linear-gradient(135deg,#0284c7,#7c3aed)",icon:"fa-headphones"},{name:"Malayalam",color:"linear-gradient(135deg,#059669,#0891b2)",icon:"fa-guitar"},{name:"Kannada",color:"linear-gradient(135deg,#ea580c,#f59e0b)",icon:"fa-star"}];
 const LANGCOLORS={Telugu:"#f59e0b",Tamil:"#ec4899",Hindi:"#a855f7",English:"#0ea5e9",Malayalam:"#10b981",Kannada:"#f97316"};
 let favs=new Set(),myPlaylist=[],recent=[],stats={},curId=null,playing=false,prog=0,queue=[],qi=0,heroSong=null,sotdSong=null,prevSec="home",timer=null,shuffle=false,repeat=false,muted=false,volume=.7,volumeBeforeMute=.7;
