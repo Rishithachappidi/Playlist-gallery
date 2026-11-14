@@ -109,7 +109,14 @@ function loadPlay(id,q){if(!byId(id))return;queue=(q?.length?q:[id]).slice();qi=
   : 1;
 qi = (qi + offset) % queue.length;
 loadTrack(queue[qi]);startPlay()}function prevT(){if(!queue.length)return;if(prog>15){prog=0;updateProgress(parseDuration(cur().dur));return}qi=(qi-1+queue.length)%queue.length;loadTrack(queue[qi]);startPlay()}function toggleShuf(){shuffle=!shuffle;$("shufBtn").classList.toggle("on",shuffle);toast(shuffle?"Shuffle on":"Shuffle off")}function toggleRep(){repeat=!repeat;$("repBtn").classList.toggle("on",repeat);toast(repeat?"Repeat on":"Repeat off")}
-function parseDuration(v){const p=v.split(":").map(Number);return p[0]*60+p[1]}function fmt(s){s=Math.max(0,Math.floor(s));return`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`}function updateProgress(total=parseDuration(cur()?.dur||"0:00")){const pct=Math.max(0,Math.min(100,prog));$("progFill").style.width=pct+"%";$("npFill").style.width=pct+"%";const e=total*pct/100;$("ctime").textContent=fmt(e);$("npTime").textContent=fmt(e)}function seekT(e){if(!curId)return;const b=e.currentTarget,p=Math.max(0,Math.min(1,(e.clientX-b.getBoundingClientRect().left)/b.offsetWidth));prog=p*100;updateProgress(parseDuration(cur().dur))}function updatePlayButtons(){const i=playing?"pause":"play";$("ppBtn").innerHTML=`<i class="fa-solid fa-${i}"></i>`;$("npPlay").innerHTML=`<i class="fa-solid fa-${i}"></i>`;document.querySelectorAll(".srow").forEach(r=>r.classList.toggle("playing",r.id===`sr${curId}`&&playing))}
+function parseDuration(v){const p=v.split(":").map(Number);return p[0]*60+p[1]}function fmt(s){s=Math.max(0,Math.floor(s));return`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`}function updateProgress(total=parseDuration(cur()?.dur||"0:00")){const pct=Math.max(0,Math.min(100,prog));$("progFill").style.width=pct+"%";$("npFill").style.width=pct+"%";const e=total*pct/100;$("ctime").textContent=fmt(e);$("npTime").textContent=fmt(e)}function seekT(event) {
+  const song = cur();
+  if (!song) return;
+  const { left, width } = event.currentTarget.getBoundingClientRect();
+  if (width <= 0) return;
+  prog = 100 * Math.max(0, Math.min(1, (event.clientX - left) / width));
+  updateProgress(parseDuration(song.dur));
+}function updatePlayButtons(){const i=playing?"pause":"play";$("ppBtn").innerHTML=`<i class="fa-solid fa-${i}"></i>`;$("npPlay").innerHTML=`<i class="fa-solid fa-${i}"></i>`;document.querySelectorAll(".srow").forEach(r=>r.classList.toggle("playing",r.id===`sr${curId}`&&playing))}
 function toggleMute() {
   muted = !muted;
   volume = muted ? 0 : volumeBeforeMute;
