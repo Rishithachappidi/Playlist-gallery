@@ -23,7 +23,7 @@ for (const song of SONGS) {
 const GENRES=[{name:"Telugu",color:"linear-gradient(135deg,#d97706,#ef4444)",icon:"fa-music"},{name:"Tamil",color:"linear-gradient(135deg,#db2777,#7c3aed)",icon:"fa-drum"},{name:"Hindi",color:"linear-gradient(135deg,#6d28d9,#a855f7)",icon:"fa-microphone"},{name:"English",color:"linear-gradient(135deg,#0284c7,#7c3aed)",icon:"fa-headphones"},{name:"Malayalam",color:"linear-gradient(135deg,#059669,#0891b2)",icon:"fa-guitar"},{name:"Kannada",color:"linear-gradient(135deg,#ea580c,#f59e0b)",icon:"fa-star"}];
 const LANGCOLORS={Telugu:"#f59e0b",Tamil:"#ec4899",Hindi:"#a855f7",English:"#0ea5e9",Malayalam:"#10b981",Kannada:"#f97316"};
 let favs=new Set(),myPlaylist=[],recent=[],stats={},curId=null,playing=false,prog=0,queue=[],qi=0,heroSong=null,sotdSong=null,prevSec="home",timer=null,shuffle=false,repeat=false,muted=false,volume=.7,volumeBeforeMute=.7;
-const $=id=>document.getElementById(id),byId=id=>SONGS.find(s=>s.id===id),cur=()=>byId(curId);const STORAGE={favs:"melodify-favourites-v2",playlist:"melodify-playlist-v2",recent:"melodify-recent-v2",stats:"melodify-stats-v2",volume:"melodify-volume-v2"};
+const $=id=>document.getElementById(id),byId=id=>SONGS.find(s=>s.id===id),cur=()=>byId(curId);const STORAGE={favs:"melodify-favourites-v2",playlist:"melodify-playlist-v2",recent:"melodify-recent-v2",stats:"melodify-stats-v2",volume:"melodify-volume-v2",lastVolume:"melodify-last-volume-v2"};
 function esc(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]))}
 function coverData(label,lang){const p={Telugu:["#f59e0b","#7c2d12"],Tamil:["#ec4899","#581c87"],Hindi:["#a855f7","#312e81"],English:["#0ea5e9","#172554"],Malayalam:["#10b981","#064e3b"],Kannada:["#f97316","#7c2d12"]}[lang]||["#8b5cf6","#18181b"];const initials=label.split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${p[0]}"/><stop offset="1" stop-color="${p[1]}"/></linearGradient></defs><rect width="600" height="600" fill="url(#g)"/><circle cx="480" cy="100" r="180" fill="white" opacity=".1"/><path d="M-50 470 Q160 280 350 430 T680 280" fill="none" stroke="white" stroke-opacity=".12" stroke-width="60"/><text x="48" y="475" fill="white" font-family="Arial" font-size="145" font-weight="800">${initials}</text><text x="52" y="535" fill="white" opacity=".7" font-family="Arial" font-size="22" font-weight="700" letter-spacing="5">${lang.toUpperCase()}</text><circle cx="500" cy="500" r="45" fill="black" opacity=".25"/><path d="M489 472v48c-8-5-21-2-27 7-7 10 0 22 12 22 13 0 23-9 23-21v-34l27-7v29c-8-5-21-2-27 7-7 10 0 22 12 22 13 0 23-9 23-21v-47z" fill="white" opacity=".86"/></svg>`;return"data:image/svg+xml;charset=UTF-8,"+encodeURIComponent(svg)}
 const img=(seed)=>{const s=SONGS.find(x=>x.seed===seed)||SONGS[0];return coverData(s.album,s.lang)};const albumImg=a=>coverData(a.name,a.lang);
@@ -34,6 +34,7 @@ function save() {
     localStorage.setItem(STORAGE.recent, JSON.stringify(recent));
     localStorage.setItem(STORAGE.stats, JSON.stringify(stats));
     localStorage.setItem(STORAGE.volume, String(volume));
+    localStorage.setItem(STORAGE.lastVolume, String(volumeBeforeMute));
   } catch {
     // Keep the current session usable when storage is denied or full.
   }
@@ -67,7 +68,10 @@ function restore() {
   const savedVolume = readSaved(STORAGE.volume, 0.7);
   volume = Number.isFinite(savedVolume) ? Math.max(0, Math.min(1, savedVolume)) : 0.7;
   muted = volume === 0;
-  if (!muted) volumeBeforeMute = volume;
+  const savedLastVolume = readSaved(STORAGE.lastVolume, 0.7);
+  volumeBeforeMute = muted
+    ? (Number.isFinite(savedLastVolume) && savedLastVolume > 0 ? Math.min(1, savedLastVolume) : 0.7)
+    : volume;
 }
 document.addEventListener("DOMContentLoaded",()=>{restore();syncVolumeControls();document.querySelectorAll(".ni").forEach(n=>n.addEventListener("click",()=>goSec(n.dataset.sec)));renderGrid("trendGrid",ALBUMS.slice(0,8));renderGrid("moreGrid",ALBUMS.slice(8));renderGenres();renderChips();renderSotd();refreshHero();renderPlaylist();renderFavs();renderRecent();renderStats();updateCounts();document.addEventListener("keydown",handleKeys);$("volumeRange").addEventListener("input",e=>{volume=Number(e.target.value)/100;muted=volume===0;if(!muted)volumeBeforeMute=volume;save();syncVolumeControls()})});
 function goSec(sec){prevSec=document.querySelector(".sec.active")?.id||"home";document.querySelectorAll(".sec").forEach(s=>s.classList.remove("active"));$(sec).classList.add("active");document.querySelectorAll(".ni").forEach(n=>n.classList.toggle("active",n.dataset.sec===sec));$("mainEl").scrollTop=0;if(sec==="favourites")renderFavs();if(sec==="playlist")renderPlaylist();if(innerWidth<=800)$("sidebar").classList.remove("open")}function goBack(){goSec(prevSec==="albumDetail"?"home":prevSec)}function toggleSidebar(){$("sidebar").classList.toggle("open")}
